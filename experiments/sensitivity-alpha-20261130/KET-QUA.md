@@ -64,14 +64,26 @@ Với ngưỡng $\alpha^* = s/c$ trong đó $s = \max_{1 \le j \le 2K} \operator
 
 ### Phân tích các trường hợp trái Dự đoán 1
 
-Trên toàn bộ các đám không nhiễu ($\sigma = 0$), Dự đoán 1 đúng **100%** với mọi $\alpha \le 1{,}0$. Toàn bộ 100% các trường hợp lệch khỏi quy tắc đơn giản $\alpha \ge \alpha^*$ đều xuất hiện khi có nhiễu ($\sigma > 0$) qua hai cơ chế ngược chiều nhau:
+Trên toàn bộ các đám không nhiễu ($\sigma = 0$), Dự đoán 1 đúng **100%** ở cả 7 mức $\alpha$. Toàn bộ 100% các trường hợp lệch khỏi quy tắc đơn giản $\alpha \ge \alpha^*$ đều xuất hiện khi có nhiễu ($\sigma > 0$) qua hai cơ chế ngược chiều nhau:
 
 1. **$\alpha \ge \alpha^*$ nhưng `PASS` (tổng cộng 196/2.835 lượt ở `ma_goc` và 290/2.835 lượt ở `quotient_bo_loc`; 100% có $\sigma > 0$):**
    - **Không có khối nào được commit (`committed_total = 0`):** Chiếm `29/196` lượt ở `ma_goc` (nhiễu xóa vòng $H_1$ ngắn của hình vuông nên kernel không đề xuất khối) và `135/290` lượt ở `quotient_bo_loc` (bao gồm cả các ca bị `--live-guard` phủ quyết khi nhiễu kéo `gap <= c` tạo lớp $H_1$ sống qua $c$).
-   - **Có commit (`committed_total > 0`) nhưng vẫn `PASS`:** Chiếm `167/196` lượt ở `ma_goc` và `155/290` lượt ở `quotient_bo_loc`. Khi tỉ số $w/h$ lớn ($3{,}0$ hoặc $5{,}0$), tuổi thọ vòng hình chữ nhật $\sqrt{w^2 + h^2} - w \approx \frac{h}{2(w/h)}$ nhỏ hơn nhiễu khoảng cách $\sim \sqrt{2}\sigma$, khiến vòng chữ nhật bị xóa trực tiếp ngay trong Ripser hoặc đồ thị vắt chéo trở nên liên thông.
+   - **Có commit (`committed_total > 0`) nhưng vẫn `PASS`:** Chiếm `167/196` lượt ở `ma_goc` và `155/290` lượt ở `quotient_bo_loc`. Phần lớn (`136` lượt ở mỗi cấu hình) có $w/h \in \{3;\, 5\}$: khi tỉ số $w/h$ lớn, tuổi thọ vòng hình chữ nhật $\sqrt{w^2 + h^2} - w \approx \frac{h}{2(w/h)}$ nhỏ hơn nhiễu khoảng cách $\sim \sqrt{2}\sigma$, khiến vòng chữ nhật bị xóa trực tiếp ngay trong Ripser hoặc đồ thị vắt chéo trở nên liên thông.
 2. **$\alpha < \alpha^*$ nhưng `MISMATCH` (tổng cộng 132/2.835 lượt ở `ma_goc` và 63/2.835 lượt ở `quotient_bo_loc`; 100% có $K > 1$ và $\sigma > 0$):**
    - Vì $\alpha^* = s/c$ được định nghĩa theo đường kính **lớn nhất** $s$ trong cả $2K$ hình vuông, ở các đám nhiều gadget ($K \in \{5;\, 20\}$) có nhiễu, một số hình vuông phình to làm $\alpha^* > \alpha$, nhưng các cặp hình vuông khác trong cùng đám vẫn có đường kính nhiễu $\le \alpha c$ nên vẫn được nhận và tạo cặp vắt chéo không liên thông.
    - Ví dụ tại $\alpha = 0{,}85$: `case_0042_h0.1_r1.7_s0.005_K5.csv` ($\alpha^* = 0{,}939328$, `ma_goc` commit 3 khối, mất 1 thanh); `case_0070_h0.1_r2_s0.005_K20.csv` ($\alpha^* = 0{,}869313$, cả `ma_goc` và `quotient_bo_loc` đều commit 39/40 khối, mất 19 thanh); `case_0080_h0.1_r2_s0.02_K20.csv` ($\alpha^* = 1{,}066495$, commit 12 khối, mất 1 thanh). *(Danh sách đầy đủ từng đám lưu trong `results_alpha.csv` và `alpha_star.csv`.)*
+
+### Phân tích bổ sung theo từng gadget (làm sau khi có kết quả, không phải dự đoán đặt trước)
+
+Ngưỡng $\alpha^*$ lấy theo hình vuông lớn nhất của cả đám nên quá thô khi $K > 1$. Xét từng gadget, một đám được dự đoán là `MISMATCH` khi có ít nhất một gadget thỏa cả ba điều kiện:
+
+- (i) cả hai hình vuông có đường kính $\le \alpha c$;
+- (ii) vòng $H_1$ của cả hai hình vuông đã chết trước $c$;
+- (iii) gadget (8 điểm) có thanh $H_1$ sinh từ $c$ trở đi.
+
+Riêng `quotient_bo_loc` cần thêm điều kiện của `--live-guard`: không có lớp $H_1$ nào của cả đám còn sống tại $c$.
+
+Quy tắc này khớp đúng/sai **405/405 đám ở cả 7 mức $\alpha$**, cho cả `ma_goc` và `quotient_bo_loc`. Số thanh bị mất cũng khớp ở 402–404/405 đám mỗi mức. Script: `kiem_tra_gadget.py` (chỉ đọc dữ liệu, không chạy `iCC`).
 
 ---
 
@@ -96,12 +108,15 @@ Trên toàn bộ các đám không nhiễu ($\sigma = 0$), Dự đoán 1 đúng 
 ## 4. Hành vi khi $\alpha > 1$ ($\alpha \in \{1{,}1;\, 1{,}3\}$)
 
 - **Chấp nhận tham số và thực thi:** `build/iCC` chấp nhận cả `--pv-cap-scale 1.1` và `--pv-cap-scale 1.3` (`returncode = 0`, `ERROR = 0`).
-- **Tăng số ca sai ở các cấu hình không có bộ lọc:** So với $\alpha = 1{,}0$, việc nới $\alpha$ lên `1,1` và `1,3` nhận thêm các hình vuông nhiễu có $\alpha^* \in (1{,}0;\, 1{,}3]$, làm phát sinh thêm ca sai từ trạng thái `PASS`:
+- **Tăng số ca sai ở các cấu hình không có bộ lọc:** So với $\alpha = 1{,}0$, việc nới $\alpha$ lên `1,1` và `1,3` nhận thêm các hình vuông nhiễu có đường kính trong $(c;\, \alpha c]$, làm phát sinh thêm ca sai từ trạng thái `PASS`:
   - **`quotient_bo_loc`:** Có **7 đám** chuyển từ `PASS` (ở $\alpha = 1{,}0$) sang `MISMATCH` (ở cả $\alpha = 1{,}1$ và $1{,}3$, đều là các đám $K = 1$ có nhiễu):
     - Đối chứng âm (5 đám): `case_0010_h0.1_r1.5_s0.005_K1.csv` ($\alpha^* = 1{,}003448$), `case_0145_h0.2_r1.5_s0.005_K1.csv` ($\alpha^* = 1{,}023590$), `case_0147_h0.2_r1.5_s0.005_K1.csv` ($\alpha^* = 1{,}013668$), `case_0154_h0.2_r1.5_s0.02_K1.csv` ($\alpha^* = 1{,}032656$), `case_0282_h0.3_r1.5_s0.005_K1.csv` ($\alpha^* = 1{,}011157$).
     - Hợp lệ (2 đám): `case_0074_h0.1_r2_s0.02_K1.csv` ($\alpha^* = 1{,}034101$), `case_0181_h0.2_r1.7_s0.02_K1.csv` ($\alpha^* = 1{,}021276$).
   - **`ma_goc`:** Có **11 đám** chuyển từ `PASS` sang `MISMATCH` ở $\alpha = 1{,}1$ (gồm 7 đám trên cộng thêm 4 đám đối chứng âm $K = 5$: `case_0015_h0.1_r1.5_s0.005_K5.csv`, `case_0157_h0.2_r1.5_s0.02_K5.csv`, `case_0158_h0.2_r1.5_s0.02_K5.csv`, `case_0159_h0.2_r1.5_s0.02_K5.csv`), và thêm **1 đám** ở $\alpha = 1{,}3$ (`case_0025_h0.1_r1.5_s0.02_K20.csv`, $\alpha^* = 1{,}503471$).
-- **Đối với `quotient_co_loc`:** Trên riêng bộ 2D này, `quotient_co_loc` vẫn đạt `405/405 PASS` ở $\alpha = 1{,}1$ và $1{,}3$, nhưng ghi nhận việc nhận các khối vi phạm điều kiện (D) ($\operatorname{diam}(B) > c$): tổng khối nhận tăng từ `4.594` (hợp lệ) / `719` (đối chứng âm) tại $\alpha = 1{,}0$ lên `4.603` / `767` tại $\alpha = 1{,}1$ và `4.604` / `768` tại $\alpha = 1{,}3$ (tăng `risky_pairs` tương ứng lên `2.017` và `383`). Kết quả `PASS` này chỉ mang tính đặc thù của hình học 2D trong bộ thí nghiệm (đường kính các hình vuông được nhận vẫn nhỏ hơn $w$, nên hình vuông vẫn lấp đầy thành đơn hình trước khi vòng chữ nhật sinh tại $\approx w$); khi $\alpha > 1$, điều kiện (D) không còn được bảo đảm nên định lý không áp dụng cho các đám điểm tổng quát.
+- **Đối với `quotient_co_loc`:** vẫn đạt `405/405 PASS` ở $\alpha = 1{,}1$ và $1{,}3$, dù có nhận một số khối vi phạm điều kiện (D) ($\operatorname{diam}(B) > c$). Số khối nhận tăng từ `4.594` (hợp lệ) / `719` (đối chứng âm) tại $\alpha = 1{,}0$ lên `4.603` / `767` tại $\alpha = 1{,}1$ và `4.604` / `768` tại $\alpha = 1{,}3$ (`risky_pairs` tăng tương ứng lên `2.017` và `383`).
+- **Vì sao vi phạm (D) không gây sai ở bộ ca này:** mỗi hình vuông chỉ có 4 điểm và vòng của nó đã chết trước $c$. Khi đó cả 4 cạnh và ít nhất một đường chéo đã có mặt. Nếu đường chéo còn lại dài hơn $c$, khối là hai tam giác chung một cạnh, nên vẫn co rút được.
+- **Nguồn của các ca sai mới ở cấu hình không lọc:** hình vuông được nhận thêm tạo ra cặp khối có đồ thị vắt chéo không liên thông, tức vi phạm điều kiện (C), không phải do vi phạm (D).
+- **Giới hạn:** bộ ca này không kiểm được điều kiện (D) có cần thiết hay không. Với $\alpha > 1$, định lý không áp dụng, nên kết quả `PASS` ở đây không suy rộng được cho đám điểm khác.
 
 ---
 
@@ -119,7 +134,7 @@ Trên toàn bộ các đám không nhiễu ($\sigma = 0$), Dự đoán 1 đúng 
 | 1,10 | 291/324 (89,8%) | **0/324 (0,0%)** | **0/324 (0,0%)** | 72/81 (88,9%) | **0/81 (0,0%)** | **0/81 (0,0%)** |
 | 1,30 | 294/324 (90,7%) | **0/324 (0,0%)** | **0/324 (0,0%)** | 75/81 (92,6%) | **0/81 (0,0%)** | **0/81 (0,0%)** |
 
-*(Lưu ý: trên thang mười phân vị, ngay cả khi $\alpha = 0{,}6$ hay $0{,}7$ làm hình vuông bị từ chối ở mốc khe $c$, các phân vị phía sau có $\varepsilon_k > c$ vẫn đủ lớn để $\operatorname{diam} \le \alpha \varepsilon_k$, nên `ma_goc` vẫn sai ở 41,0%–42,9% số đám hợp lệ. Cả hai cấu hình có bộ lọc đều đạt **405/405 `PASS`** ở mọi mức $\alpha$.)*
+*(Lưu ý: ở $\alpha = 0{,}6$ và $0{,}7$, `ma_goc` sai do commit tại các mốc nằm **trong khe**, không phải ở các mốc phía sau khe. Tại $\alpha = 0{,}7$, cả 139/139 ca sai đều có commit tại mốc khe $c$. Tại $\alpha = 0{,}6$, 125/133 ca có commit tại $c$; 8 ca còn lại ($w/h = 3$, $\sigma = 0$, $K = 1$) bị từ chối tại $c$ nhưng được nhận ở một mốc phân vị khác, lớn hơn $c$ và vẫn nhỏ hơn $w$. Mọi ca sai ở hai mức này đều có $w/h \in \{3;\, 5\}$: khe đủ rộng để có mốc thỏa $\operatorname{diam} \le \alpha \varepsilon_k$ trước khi vòng chữ nhật sinh ra. Cả hai cấu hình có bộ lọc đều đạt **405/405 `PASS`** ở mọi mức $\alpha$.)*
 
 ### 5.2. Trung bình số mốc commit của bộ điều khiển (`dieu_khien_co_loc`) và `quotient_co_loc` theo $(\alpha,\, K)$
 
@@ -156,7 +171,7 @@ Trên toàn bộ các đám không nhiễu ($\sigma = 0$), Dự đoán 1 đúng 
 
 ## 6. Tóm tắt cho bài báo
 
-1. Trên toàn bộ **17.010 lượt chạy** (8.505 thang hai mốc và 8.505 thang mười phân vị) qua 7 mức $\alpha \in \{0{,}6;\, 0{,}7;\, 0{,}85;\, 0{,}95;\, 1{,}0;\, 1{,}1;\, 1{,}3\}$, các cấu hình có bộ lọc cặp đạt độ chính xác tuyệt đối (`0` sai lệch) ở mọi mức $\alpha \le 1$, xác nhận bằng thực nghiệm rằng điều kiện đường kính (D) chỉ đòi hỏi $\alpha \le 1$.
-2. Các giá trị $\alpha$ quá nhỏ tuy an toàn nhưng làm giảm mạnh tỉ lệ nén: trên nhóm hợp lệ Phần A, tỉ lệ khối được nhận giảm từ `81,8%` (`4.594/5.616`) tại $\alpha = 1{,}0$ và `78,2%` (`4.391/5.616`) tại $\alpha = 0{,}85$ xuống `46,5%` tại $\alpha = 0{,}7$ và `25,5%` tại $\alpha = 0{,}6$, đồng thời khiến quotient mọi mốc ở Phần B ($K = 20$) phải commit nhiều mốc hơn (`4,33` mốc tại $\alpha = 0{,}6$ so với `3,97` mốc tại $\alpha = 1{,}0$).
-3. Giá trị mặc định $\alpha = 0{,}85$ không bắt buộc cho tính đúng đắn tôpô khi bật bộ lọc cặp, nhưng đóng vai trò biên an toàn thực dụng giúp loại sớm các cụm biên nhiễu và ngăn hoàn toàn việc gộp khối tại mốc khe trên nhóm đối chứng âm (`0/81` đám ở cả Phần A và Phần B tại $\alpha \le 0{,}85$, so với `49/81` và `47/81` đám tại $\alpha = 1{,}0$).
-4. Khi vượt ngưỡng $\alpha > 1$ ($\alpha \in \{1{,}1;\, 1{,}3\}$), điều kiện (D) bị vi phạm do nhận các khối có đường kính lớn hơn mốc cắt $c$, làm gia tăng sai lệch ở các cấu hình không lọc và khiến tính đúng đắn không còn được lý thuyết bảo đảm.
+1. Trên toàn bộ **17.010 lượt chạy** (8.505 thang hai mốc và 8.505 thang mười phân vị) qua 7 mức $\alpha \in \{0{,}6;\, 0{,}7;\, 0{,}85;\, 0{,}95;\, 1{,}0;\, 1{,}1;\, 1{,}3\}$, các cấu hình có bộ lọc cặp không có sai lệch nào. Với $\alpha \le 1$, kết quả này phù hợp với định lý. Các cấu hình này cũng đúng ở $\alpha = 1{,}1$ và $1{,}3$, nên số liệu không xác định được ngưỡng $\alpha = 1$; ngưỡng đó đến từ lý thuyết.
+2. Giảm $\alpha$ không thay thế được bộ lọc cặp (không lọc vẫn sai 68/324 đám hợp lệ ở Phần A tại $\alpha = 0{,}6$) và làm giảm mạnh tỉ lệ khối được nhận: trên nhóm hợp lệ Phần A, tỉ lệ này giảm từ `81,8%` (`4.594/5.616`) tại $\alpha = 1{,}0$ và `78,2%` (`4.391/5.616`) tại $\alpha = 0{,}85$ xuống `46,5%` tại $\alpha = 0{,}7$ và `25,5%` tại $\alpha = 0{,}6$, đồng thời khiến quotient mọi mốc ở Phần B ($K = 20$) phải commit nhiều mốc hơn (`4,33` mốc tại $\alpha = 0{,}6$ so với `3,97` mốc tại $\alpha = 1{,}0$).
+3. Giá trị mặc định $\alpha = 0{,}85$ không bắt buộc cho tính đúng đắn khi bật bộ lọc cặp. Ở các cấu hình có `--live-guard`, nó ngăn hoàn toàn việc gộp khối tại mốc khe trên nhóm đối chứng âm (`0/81` đám ở cả Phần A và Phần B tại $\alpha \le 0{,}85$, so với `49/81` và `47/81` đám tại $\alpha = 1{,}0$). Riêng `ma_goc` vẫn gộp tại mốc khe ở `4/81` đám mỗi phần tại $\alpha = 0{,}85$, nhưng không mất thanh nào.
+4. Khi $\alpha > 1$, điều kiện (D) không còn được bảo đảm và định lý không áp dụng. Trong bộ ca này, các ca sai thêm ở cấu hình không lọc đến từ vi phạm điều kiện (C); không quan sát được ca sai nào do vi phạm (D).
