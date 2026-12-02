@@ -2,10 +2,14 @@
 
 - **Commit mã nguồn:** `3a39ba4c1` (`work/pwph-h2-birth-repair-20261102`), không chỉnh sửa C++.
 - **Môi trường:** GitHub Codespace, `numpy==2.5.4`, `ripser==0.6.15`, `--threads 1`.
-- **Dữ liệu đầu vào (Phần A):** 405 đám điểm từ đợt `stress-rectangle-20261128/` (324 ca hợp lệ với $w/h \in \{1{,}7;\, 2;\, 3;\, 5\}$ và 81 ca đối chứng âm với $w/h = 1{,}5$), giữ nguyên mốc $c$, $E$ và mã băm `SHA256` (`sha256_verify.log`: **810/810 `OK`** cho cả Phần A và Phần B).
-- **Lưới tham số:** $\alpha \in \{0{,}6;\, 0{,}7;\, 0{,}85;\, 0{,}95;\, 1{,}0;\, 1{,}1;\, 1{,}3\} \times 3$ cấu hình tất định (`ma_goc`, `quotient_bo_loc`, `quotient_co_loc`), tổng **8.505 lượt chạy**, `ERROR = 0`.
-- **Tham chiếu Ripser và kiểm tra biên:** So khớp multiset từng bit `float32` với `ripser(D64, distance_matrix=True, maxdim=1, thresh=E)`. Có **0/405 đám** thỏa $|s - \alpha c| < 10^{-12}$.
-- **Kiểm tra tái lập hàng $\alpha = 0{,}85$ (`repro_085.log`):** Khớp tuyệt đối **1.215/1.215 lượt** về `(status, n_missing, n_extra)` so với `experiments/stress-rectangle-20261128/results.csv`.
+- **Dữ liệu đầu vào và quy mô (17.010 lượt chạy, `ERROR = 0`):**
+  - **Phần A (thang hai mốc, đợt `stress-rectangle-20261128/`):** 405 đám điểm trong $\mathbb{R}^2$ (324 ca hợp lệ với $w/h \in \{1{,}7;\, 2;\, 3;\, 5\}$ và 81 ca đối chứng âm với $w/h = 1{,}5$) $\times 7$ mức $\alpha \in \{0{,}6;\, 0{,}7;\, 0{,}85;\, 0{,}95;\, 1{,}0;\, 1{,}1;\, 1{,}3\} \times 3$ cấu hình tất định (`ma_goc`, `quotient_bo_loc`, `quotient_co_loc`) = **8.505 lượt**.
+  - **Phần B (thang mười phân vị, đợt `stress-rectangle-decile-20261129/`):** 405 đám điểm trong $\mathbb{R}^6$ (324 ca hợp lệ, 81 ca đối chứng âm) $\times 7$ mức $\alpha \times 3$ cấu hình (`ma_goc`, `quotient_co_loc`, `dieu_khien_co_loc`) = **8.505 lượt**.
+- **Kiểm toàn vẹn và tái lập:**
+  - `sha256_verify.log`: **810/810 `OK`** (405 Phần A + 405 Phần B).
+  - `alpha_star.csv`: 810 dòng; **0/810 đám** thỏa $|s - \alpha c| < 10^{-12}$.
+  - `repro_085.log`: hàng $\alpha = 0{,}85$ tái lập khớp tuyệt đối **2.430/2.430 lượt** (1.215 Phần A + 1.215 Phần B) về `(status, n_missing, n_extra)`.
+- **Tham chiếu Ripser:** So khớp multiset từng bit `float32` với `ripser(D64, distance_matrix=True, maxdim=1, thresh=E)`.
 
 ---
 
@@ -101,15 +105,58 @@ Trên toàn bộ các đám không nhiễu ($\sigma = 0$), Dự đoán 1 đúng 
 
 ---
 
-## 5. Phần B (thang mười phân vị)
+## 5. Phần B: Thang mười phân vị (`stress-rectangle-decile-20261129/`, 8.505 lượt)
 
-Chưa thực hiện trong lượt chạy này (theo đúng thứ tự ưu tiên: hoàn thiện và đẩy Phần A trước, sau đó mới chạy Phần B).
+### 5.1. Tỉ lệ `MISMATCH` theo $\alpha$ và cấu hình
+
+| $\alpha$ | Hợp lệ ($N = 324$): `ma_goc` | Hợp lệ: `quotient_co_loc` | Hợp lệ: `dieu_khien_co_loc` | Đối chứng âm ($N = 81$): `ma_goc` | Đối chứng âm: `quotient_co_loc` | Đối chứng âm: `dieu_khien_co_loc` |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0,60 | 133/324 (41,0%) | **0/324 (0,0%)** | **0/324 (0,0%)** | 0/81 (0,0%) | **0/81 (0,0%)** | **0/81 (0,0%)** |
+| 0,70 | 139/324 (42,9%) | **0/324 (0,0%)** | **0/324 (0,0%)** | 0/81 (0,0%) | **0/81 (0,0%)** | **0/81 (0,0%)** |
+| 0,85 | 258/324 (79,6%) | **0/324 (0,0%)** | **0/324 (0,0%)** | 0/81 (0,0%) | **0/81 (0,0%)** | **0/81 (0,0%)** |
+| 0,95 | 286/324 (88,3%) | **0/324 (0,0%)** | **0/324 (0,0%)** | 5/81 (6,2%) | **0/81 (0,0%)** | **0/81 (0,0%)** |
+| 1,00 | 287/324 (88,6%) | **0/324 (0,0%)** | **0/324 (0,0%)** | 64/81 (79,0%) | **0/81 (0,0%)** | **0/81 (0,0%)** |
+| 1,10 | 291/324 (89,8%) | **0/324 (0,0%)** | **0/324 (0,0%)** | 72/81 (88,9%) | **0/81 (0,0%)** | **0/81 (0,0%)** |
+| 1,30 | 294/324 (90,7%) | **0/324 (0,0%)** | **0/324 (0,0%)** | 75/81 (92,6%) | **0/81 (0,0%)** | **0/81 (0,0%)** |
+
+*(Lưu ý: trên thang mười phân vị, ngay cả khi $\alpha = 0{,}6$ hay $0{,}7$ làm hình vuông bị từ chối ở mốc khe $c$, các phân vị phía sau có $\varepsilon_k > c$ vẫn đủ lớn để $\operatorname{diam} \le \alpha \varepsilon_k$, nên `ma_goc` vẫn sai ở 41,0%–42,9% số đám hợp lệ. Cả hai cấu hình có bộ lọc đều đạt **405/405 `PASS`** ở mọi mức $\alpha$.)*
+
+### 5.2. Trung bình số mốc commit của bộ điều khiển (`dieu_khien_co_loc`) và `quotient_co_loc` theo $(\alpha,\, K)$
+
+#### Nhóm hợp lệ ($N = 324$, 108 đám mỗi mức $K$)
+
+| $\alpha$ | $K = 1$ (`q` vs `dk`) | $K = 5$ (`q` vs `dk`) | $K = 20$ (`q` vs `dk`) | Toàn bộ 324 (`q` vs `dk`) | Số ca `dk < q` | Số ca commit tại khe (`q` / `dk`) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0,60 | 1,43 vs **1,42** | 2,06 vs **1,80** | 4,33 vs **2,29** | 2,61 vs **1,83** | 123/324 (38,0%) | 148 / 148 |
+| 0,70 | 1,42 vs **1,41** | 2,10 vs **1,84** | 4,26 vs **2,25** | 2,59 vs **1,83** | 126/324 (38,9%) | 166 / 166 |
+| 0,85 | 1,76 vs **1,72** | 2,41 vs **2,20** | 4,06 vs **2,11** | 2,74 vs **2,01** | 131/324 (40,4%) | 275 / 275 |
+| 0,95 | 1,87 vs **1,83** | 2,41 vs **2,21** | 4,03 vs **2,14** | 2,77 vs **2,06** | 129/324 (39,8%) | 281 / 281 |
+| 1,00 | 2,32 vs **2,31** | 2,41 vs **2,20** | 3,97 vs **2,14** | 2,90 vs **2,22** | 126/324 (38,9%) | 279 / 279 |
+| 1,10 | 1,88 vs **1,88** | 2,41 vs **2,29** | 3,88 vs **2,15** | 2,72 vs **2,10** | 119/324 (36,7%) | 231 / 231 |
+| 1,30 | 1,83 vs **1,83** | 2,40 vs **2,27** | 3,85 vs **2,13** | 2,69 vs **2,08** | 120/324 (37,0%) | 224 / 224 |
+
+#### Nhóm đối chứng âm ($w/h = 1{,}5$, $N = 81$, 27 đám mỗi mức $K$)
+
+| $\alpha$ | $K = 1$ (`q` vs `dk`) | $K = 5$ (`q` vs `dk`) | $K = 20$ (`q` vs `dk`) | Toàn bộ 81 (`q` vs `dk`) | Số ca `dk < q` | Số ca commit tại khe (`q` / `dk`) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0,60 | 1,07 vs **1,07** | 1,78 vs **1,41** | 4,44 vs **2,33** | 2,43 vs **1,60** | 33/81 (40,7%) | 0 / 0 |
+| 0,70 | 0,96 vs **0,96** | 1,78 vs **1,41** | 4,26 vs **2,41** | 2,33 vs **1,59** | 33/81 (40,7%) | 0 / 0 |
+| 0,85 | 0,96 vs **0,96** | 1,74 vs **1,48** | 3,96 vs **2,11** | 2,22 vs **1,52** | 33/81 (40,7%) | 0 / 0 |
+| 0,95 | 1,11 vs **1,11** | 2,00 vs **1,74** | 3,81 vs **2,19** | 2,31 vs **1,68** | 33/81 (40,7%) | 13 / 13 |
+| 1,00 | 2,00 vs **2,00** | 2,26 vs **1,89** | 3,85 vs **2,11** | 2,70 vs **2,00** | 36/81 (44,4%) | 47 / 47 |
+| 1,10 | 1,85 vs **1,85** | 2,30 vs **2,07** | 3,78 vs **2,11** | 2,64 vs **2,01** | 33/81 (40,7%) | 47 / 47 |
+| 1,30 | 1,85 vs **1,85** | 2,30 vs **2,04** | 3,70 vs **2,19** | 2,62 vs **2,02** | 33/81 (40,7%) | 47 / 47 |
+
+### Nhận xét chính từ Phần B
+
+1. **Độ ổn định của bộ điều khiển theo $\alpha$:** Trên toàn bộ 2.835 cặp so sánh của Phần B, bộ điều khiển không bao giờ commit nhiều mốc hơn quotient mọi mốc (`dk > q = 0`) và giữ trung bình số mốc commit ổn định quanh **$1{,}83\text{–}2{,}22$** (nhóm hợp lệ) và **$1{,}52\text{–}2{,}02$** (đối chứng âm). Tại $K = 20$, trong khi `quotient_co_loc` commit trung bình $3{,}85\text{–}4{,}33$ mốc (tăng khi $\alpha$ nhỏ do các khối bị chia lẻ qua nhiều mốc hơn), bộ điều khiển vẫn cắt gọn ổn định về **$2{,}11\text{–}2{,}29$** mốc (`dk < q` ở 101–107/108 đám).
+2. **Tính nhất quán tại mốc khe (`committed_at_slot > 0`):** Tại mọi giá trị $\alpha$, số ca commit ở mốc khe của bộ điều khiển trùng khớp 100% với `quotient_co_loc` (và cũng chỉ bắt đầu vượt qua `--live-guard` trên nhóm đối chứng âm từ $\alpha = 0{,}95$ với `13/81` đám và $\alpha \ge 1{,}0$ với `47/81` đám). Tại $K = 1$ và $\alpha \in \{1{,}1;\, 1{,}3\}$, tỉ lệ commit tại khe giảm từ `94/108` ($\alpha = 1{,}0$) xuống `46/108` và `39/108` vì hệ số $\alpha > 1$ cho phép nhận hình vuông sớm ngay tại mốc phân vị đầu tiên trước khe.
 
 ---
 
 ## 6. Tóm tắt cho bài báo
 
-1. Trên toàn bộ 8.505 lượt chạy của thí nghiệm độ nhạy $\alpha \in \{0{,}6;\, 0{,}7;\, 0{,}85;\, 0{,}95;\, 1{,}0;\, 1{,}1;\, 1{,}3\}$, cấu hình có bộ lọc cặp đạt độ chính xác tuyệt đối (`405/405` đám không sai lệch) ở mọi mức $\alpha \le 1$, xác nhận bằng thực nghiệm rằng điều kiện đường kính (D) chỉ đòi hỏi $\alpha \le 1$.
-2. Các giá trị $\alpha$ quá nhỏ tuy an toàn nhưng làm giảm mạnh tỉ lệ nén: trên nhóm hợp lệ, số khối được nhận giảm từ `81,8%` (`4.594/5.616`) tại $\alpha = 1{,}0$ và `78,2%` (`4.391/5.616`) tại $\alpha = 0{,}85$ xuống chỉ còn `46,5%` tại $\alpha = 0{,}7$ và `25,5%` tại $\alpha = 0{,}6$.
-3. Giá trị mặc định $\alpha = 0{,}85$ không bắt buộc cho tính đúng đắn về mặt tôpô khi bật bộ lọc cặp, nhưng đóng vai trò biên an toàn thực dụng giúp loại sớm các cụm biên nhiễu và ngăn hoàn toàn việc gộp khối trên nhóm đối chứng âm (`0` khối tại $\alpha \le 0{,}85$ so với `719` khối tại $\alpha = 1{,}0$).
-4. Khi vượt ngưỡng $\alpha > 1$ ($\alpha \in \{1{,}1;\, 1{,}3\}$), điều kiện (D) bị vi phạm do nhận các khối có đường kính lớn hơn mốc cắt $c$, làm phát sinh thêm `7–12` ca sai ở các cấu hình không lọc và khiến tính đúng đắn của phép chiếu thương không còn được lý thuyết bảo đảm.
+1. Trên toàn bộ **17.010 lượt chạy** (8.505 thang hai mốc và 8.505 thang mười phân vị) qua 7 mức $\alpha \in \{0{,}6;\, 0{,}7;\, 0{,}85;\, 0{,}95;\, 1{,}0;\, 1{,}1;\, 1{,}3\}$, các cấu hình có bộ lọc cặp đạt độ chính xác tuyệt đối (`0` sai lệch) ở mọi mức $\alpha \le 1$, xác nhận bằng thực nghiệm rằng điều kiện đường kính (D) chỉ đòi hỏi $\alpha \le 1$.
+2. Các giá trị $\alpha$ quá nhỏ tuy an toàn nhưng làm giảm mạnh tỉ lệ nén: trên nhóm hợp lệ Phần A, tỉ lệ khối được nhận giảm từ `81,8%` (`4.594/5.616`) tại $\alpha = 1{,}0$ và `78,2%` (`4.391/5.616`) tại $\alpha = 0{,}85$ xuống `46,5%` tại $\alpha = 0{,}7$ và `25,5%` tại $\alpha = 0{,}6$, đồng thời khiến quotient mọi mốc ở Phần B ($K = 20$) phải commit nhiều mốc hơn (`4,33` mốc tại $\alpha = 0{,}6$ so với `3,97` mốc tại $\alpha = 1{,}0$).
+3. Giá trị mặc định $\alpha = 0{,}85$ không bắt buộc cho tính đúng đắn tôpô khi bật bộ lọc cặp, nhưng đóng vai trò biên an toàn thực dụng giúp loại sớm các cụm biên nhiễu và ngăn hoàn toàn việc gộp khối tại mốc khe trên nhóm đối chứng âm (`0/81` đám ở cả Phần A và Phần B tại $\alpha \le 0{,}85$, so với `49/81` và `47/81` đám tại $\alpha = 1{,}0$).
+4. Khi vượt ngưỡng $\alpha > 1$ ($\alpha \in \{1{,}1;\, 1{,}3\}$), điều kiện (D) bị vi phạm do nhận các khối có đường kính lớn hơn mốc cắt $c$, làm gia tăng sai lệch ở các cấu hình không lọc và khiến tính đúng đắn không còn được lý thuyết bảo đảm.
